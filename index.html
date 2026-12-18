@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film Pasaportu</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%236b1020'/><path d='M26 22l16 10-16 10z' fill='%23e3b04b'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+
+<!-- Giriş ekranı -->
+<div class="login" id="login" hidden>
+ <form class="loginBox" id="loginForm">
+  <h1>Film Pasaportu</h1>
+  <p>Pasaport kontrolü 🛂</p>
+  <label for="lEmail">E-posta</label>
+  <input id="lEmail" type="email" autocomplete="username" required>
+  <label for="lPass">Şifre</label>
+  <input id="lPass" type="password" autocomplete="current-password" required>
+  <button class="gold" type="submit">Giriş yap</button>
+  <button class="ghost light" type="button" id="loginClose">Vazgeç</button>
+  <div class="lErr" id="lErr" aria-live="polite"></div>
+ </form>
+</div>
+
+<div class="setup" id="setup" hidden>
+ <h2>Ayarlar eksik</h2>
+ <p>config.js dosyasına TMDB ve Supabase bilgilerini yazmamışsın. KURULUM.md'deki adımlara bak.</p>
+</div>
+
+<header class="cover">
+ <button class="authBtn" id="authBtn" type="button">🔑 Giriş</button>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <div class="emb">
+     <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#e3b04b" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="none" stroke="#e3b04b" stroke-width="2"/><path d="M12 32h40M32 12c8 6 8 34 0 40M32 12c-8 6-8 34 0 40" stroke="#e3b04b" stroke-width="2" fill="none"/><rect x="22" y="25" width="20" height="14" rx="2" fill="#6b1020" stroke="#e3b04b" stroke-width="2"/><path d="M29 29l6 3-6 3z" fill="#e3b04b"/></svg>
+     <h1>Film Pasaportu</h1>
+    </div>
+    <p id="heroSub">İzlediğim filmler, ülke ülke damgalanmış bir pasaportta. Göz at, ara, ilham al.</p>
+   </div>
+   <div class="lvl" aria-live="polite">
+    <span class="sm">Unvanın</span><br>
+    <b id="lvlName">Yolcu Adayı</b>
+    <div class="bar"><i id="lvlBar"></i></div>
+    <span class="sm" id="lvlNext">İlk damgana 1 film kaldı</span>
+   </div>
+  </div>
+  <div class="stats">
+   <div><strong id="sFilm">0</strong><span>film</span></div>
+   <div><strong id="sCountry">0</strong><span>ülke</span></div>
+   <div><strong id="sHours">0</strong><span>saat ekran başında</span></div>
+   <div><strong id="sAvg">–</strong><span id="sAvgLbl">ortalama puan</span></div>
+  </div>
+  <div class="flags" id="flags" title="Gezdiğin ülkeler"></div>
+ </div>
+</header>
+
+<section class="add wrap" id="ekle" hidden>
+ <h2>Hangi filmi izledin?</h2>
+ <div class="panel">
+  <form class="search" id="sForm">
+   <input id="sInput" placeholder="ör. Oldboy, Amélie, Parasite…" autocomplete="off" aria-label="Film adı">
+   <button class="go" id="sBtn" type="submit">Bul</button>
+  </form>
+  <div class="bulkToggle"><button type="button" class="ghost small" id="bulkBtn">📋 Toplu ekle</button></div>
+  <div id="bulkBox" hidden>
+   <label for="bulkText">Her satıra bir film yaz: IMDb linki ya da film adı</label>
+   <textarea id="bulkText" rows="7" placeholder="https://www.imdb.com/title/tt0468569/&#10;Başlangıç&#10;Matrix"></textarea>
+   <div class="row" style="margin-top:10px"><button class="go" type="button" id="bulkGo">Hepsini ekle</button><span class="mut" id="bulkInfo"></span></div>
+   <ul class="bulkLog" id="bulkLog"></ul>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="results" id="results"></div>
+
+  <div id="pickBox" hidden>
+   <div class="pick">
+    <div class="pPost" id="pPost"></div>
+    <div class="info">
+     <h3 id="pTitle"></h3>
+     <div class="mut" id="pSub"></div>
+     <div class="chips" id="pChips"></div>
+     <p id="pPlot" class="plot"></p>
+     <div class="fgrid">
+      <div class="w2"><label>Puanın</label><div class="stars" id="stars" role="radiogroup" aria-label="Puan"></div></div>
+      <div class="w2"><label for="fNote">Yorumun <span class="opt">(isteğe bağlı)</span></label><input id="fNote" placeholder="Sonu beni mahvetti."></div>
+     </div>
+     <div class="row" style="margin-top:16px">
+      <button class="go" type="button" id="save">Damgayı bas</button>
+      <button class="ghost" type="button" id="cancel">Vazgeç</button>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="pages wrap" id="pasaport">
+ <div class="head">
+  <div><h2>Afiş duvarın</h2><p class="mut" style="margin:6px 0 0" id="pageInfo">Damgalı afişler burada birikecek.</p></div>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Duvarda ara" aria-label="Duvarda ara">
+   <select id="fltC" aria-label="Ülkeye göre süz"><option value="">Tüm ülkeler</option></select>
+   <select id="fltG" aria-label="Türe göre süz"><option value="">Tüm türler</option></select>
+   <select id="sort" aria-label="Sırala"><option value="date">Son eklenen</option><option value="rate">En yüksek puan</option><option value="country">Ülkeye göre</option><option value="year">Çıkış yılına göre</option></select>
+  </div>
+ </div>
+ <div class="wall" id="wall"></div>
+</section>
+
+<section class="taste" id="zevk">
+ <div class="wrap tasteIn">
+  <div class="tLeft">
+   <span class="tKicker">Film zevkin</span>
+   <h2 id="tTitle">Henüz keşfediliyor…</h2>
+   <p id="tSub" class="tSub">İlk filmlerini ekledikçe sinema kişiliğin ortaya çıkacak.</p>
+   <div class="tProg"><div class="tProgBar"><i id="tProgFill"></i></div><span id="tProgTxt">0 / 50 film</span></div>
+  </div>
+  <div class="tRight">
+   <div class="tBars" id="tBars"></div>
+   <div class="tFacts" id="tFacts"></div>
+  </div>
+ </div>
+</section>
+
+<section class="recsec wrap" id="oneriler">
+ <h2>Arkadaşlarımın önerileri</h2>
+ <p class="mut" style="margin:6px 0 0" id="recInfo">Öneriler yükleniyor…</p>
+ <div class="recWall" id="recWall"></div>
+ <div class="panel recForm" id="recForm">
+  <h3>Bana bir film öner 🎬</h3>
+  <p class="mut" style="margin:4px 0 12px">Herkes sadece <b>bir</b> film önerebilir, iyi seç 🙂</p>
+  <div class="rfGrid">
+   <div><label for="rName">Adın</label><input id="rName" maxlength="30" placeholder="ör. Ahmet" autocomplete="given-name"></div>
+   <div><label for="rSearch">Önerdiğin film</label><input id="rSearch" placeholder="Film adını yaz…" autocomplete="off"></div>
+  </div>
+  <div class="rResults" id="rResults"></div>
+  <div class="rPicked" id="rPicked" hidden></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="rSend" type="button" disabled>Öner</button><span class="mut" id="rMsg" aria-live="polite"></span></div>
+ </div>
+ <div class="panel recDone" id="recDone" hidden></div>
+</section>
+
+<section class="badges wrap" id="rozetler">
+ <h2>Rozetler</h2>
+ <p class="mut" style="margin:6px 0 0" id="badgeInfo"></p>
+ <div class="bgrid" id="bgrid"></div>
+</section>
+
+<section class="tonight" id="bu-aksam" hidden>
+ <div class="wrap">
+  <h2>Bu akşam ne izlesem?</h2>
+  <p class="sub">Kararsız kaldıysan izlenecekler listenden makarayı çevir ya da TMDB'den öneri iste.</p>
+  <div class="tw">
+   <div class="box">
+    <h3>İzlenecekler makarası</h3>
+    <ul class="wl" id="wl"></ul>
+    <div class="reel" id="reel"><b id="reelTxt">🎞️ Makara hazır</b></div>
+    <div class="row"><button class="gold" id="spin" type="button">Makarayı çevir</button><button class="ghost light" id="watchIt" type="button" hidden>Bunu izledim, damgala</button></div>
+   </div>
+   <div class="box">
+    <h3>Öneri makinesi</h3>
+    <div class="row" style="margin-top:8px">
+     <select id="recMode" style="flex:1;min-width:200px" aria-label="Öneri türü">
+      <option value="new">Henüz damgam olmayan bir ülkeden</option>
+      <option value="like">Sevdiklerime benzer</option>
+      <option value="wild">Beni şaşırt</option>
+     </select>
+     <button class="gold" id="recGo" type="button">Öner</button>
+    </div>
+    <div class="recs" id="recs" aria-live="polite"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer class="wrap mut foot">
+ <span id="foot"></span>
+ <button class="ghost small" id="logout" type="button" hidden>Çıkış yap</button>
+ <div class="tmdb">Film bilgileri ve afişler <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>'den gelir. Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamıştır.</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// config.js ve app.js her açılışta taze yüklensin (eski önbellek "Ayarlar eksik" göstermesin)
+(function () {
+  var v = Date.now();
+  ["config.js", "app.js"].reduce(function (p, s) {
+    return p.then(function () {
+      return new Promise(function (ok, fail) {
+        var e = document.createElement("script");
+        e.src = s + "?v=" + v; e.onload = ok; e.onerror = fail;
+        document.body.appendChild(e);
+      });
+    });
+  }, Promise.resolve());
+})();
+</script>
+</body>
+</html>
