@@ -349,3 +349,5 @@ html{scroll-behavior:smooth}
 .bmCup{font-size:40px;animation:cupWin 1s ease-in-out .2s}
 .bmBox .bgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 @media(max-width:600px){.bmBox{padding:16px}.bmBox .bgrid{grid-template-columns:1fr 1fr;gap:8px}.bmBox .badge{padding:10px}}
+
+.seenMsg{display:block;margin-top:8px;padding:10px 14px;border-radius:12px;background:light-dark(#fff6e2,#2c2213);border:1px solid var(--gold);color:var(--ink);animation:pop .35s both}

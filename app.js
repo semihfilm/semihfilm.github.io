@@ -523,6 +523,7 @@ $("recWall").addEventListener("click", async e => {
     try { editId = null; openPick(await details(+card.dataset.t)); } catch { b.disabled = false; b.textContent = "İzledim, duvara ekle"; }
   }
 });
+const SEEN_MSG = "Bu filmi zaten izledim, önerin için teşekkür ederim 🙏 Aklında başka bir film varsa onu da önerebilirsin.";
 const rCheck = () => { $("rSend").disabled = !(rPick && $("rName").value.trim().length >= 2); };
 $("rName").addEventListener("input", rCheck);
 $("rSearch").addEventListener("input", () => {
@@ -539,6 +540,13 @@ $("rSearch").addEventListener("input", () => {
 });
 $("rResults").addEventListener("click", async e => {
   const b = e.target.closest(".res"); if (!b) return;
+  const seen = films.find(f => f.tmdb_id === +b.dataset.id);
+  if (seen) {
+    rPick = null; $("rPicked").hidden = true; rCheck();
+    $("rMsg").innerHTML = `<span class="seenMsg">🎬 <b>${esc(seen.title)}</b>: ${SEEN_MSG}</span>`;
+    return;
+  }
+  $("rMsg").textContent = "";
   try {
     const m = await details(+b.dataset.id);
     rPick = { tmdb_id: m.tmdb_id, title: m.title, year: m.year, poster: m.poster, country: m.country || null };
@@ -556,6 +564,7 @@ $("rSend").addEventListener("click", async () => {
   const { error } = await sb.from("recommendations").insert({ client_id: CLIENT, name, tmdb_id: rPick.tmdb_id, title: rPick.title, year: rPick.year || null, poster: rPick.poster || null, country: /^[A-Z]{2}$/.test(rPick.country || "") ? rPick.country : null });
   if (error) {
     const t = (error.message || "") + (error.details || "");
+    if (/zaten_izlendi/.test(t)) { $("rMsg").innerHTML = `<span class="seenMsg">🎬 ${SEEN_MSG}</span>`; rPick = null; $("rPicked").hidden = true; rCheck(); return; }
     $("rMsg").textContent = /client_id/.test(t) ? "Bu cihazdan zaten bir film önerilmiş 🙂" : /name_uq|recommendations_name/.test(t) ? "Bu isimle zaten bir öneri var, başka bir isim yaz." : /cok_fazla|oneri_limiti/.test(t) ? "Şu an çok fazla öneri geldi, biraz sonra tekrar dene." : "Gönderilemedi, tekrar dene.";
     if (/client_id/.test(t)) { lsSet("fp-recommended", rPick.title); renderRecs(); }
     $("rSend").disabled = false; return;
