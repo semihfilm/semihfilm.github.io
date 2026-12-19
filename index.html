@@ -7,11 +7,22 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%236b1020'/><path d='M26 22l16 10-16 10z' fill='%23e3b04b'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
 <!-- Giriş ekranı -->
+<div class="tModal" id="tModal" hidden role="dialog" aria-modal="true" aria-labelledby="tmTitle">
+ <div class="tmBox">
+  <button type="button" class="tmClose" id="tmClose" aria-label="Kapat">✕</button>
+  <div class="tmVid" id="tmVid"></div>
+  <div class="tmBody">
+   <h2 id="tmTitle"></h2>
+   <div class="tmMeta" id="tmMeta"></div>
+   <p class="tmPlot" id="tmPlot"></p>
+  </div>
+ </div>
+</div>
 <div class="login" id="login" hidden>
  <form class="loginBox" id="loginForm">
   <h1>Film Pasaportu</h1>

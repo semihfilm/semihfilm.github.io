@@ -278,3 +278,22 @@ html{scroll-behavior:smooth}
  .recCard .act button{font-size:11px;min-height:30px;padding:0 6px}
  .tools select,.tools input{min-width:0;flex:1 1 140px}
 }
+
+/* ---- fragman penceresi ---- */
+.film .post,.film h3,.recCard .post{cursor:pointer}
+.tModal{position:fixed;inset:0;z-index:60;background:rgba(10,3,6,.62);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);display:grid;place-items:center;padding:18px;animation:tmFade .25s both}
+.tmBox{position:relative;width:min(860px,100%);max-height:calc(100vh - 36px);overflow:auto;background:rgba(32,10,16,.72);border:1px solid rgba(227,176,75,.4);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.55);color:#f7e9d2;animation:tmPop .35s cubic-bezier(.2,1.3,.4,1) both}
+.tmVid{aspect-ratio:16/9;background:#000 center/cover no-repeat;border-radius:18px 18px 0 0;overflow:hidden;display:grid;place-items:center}
+.tmVid iframe{width:100%;height:100%;border:0;display:block}
+.tmVid .tmNo{background:rgba(0,0,0,.55);padding:10px 16px;border-radius:10px;font-size:14px}
+.tmBody{padding:18px 22px 22px}
+.tmBody h2{margin:0 0 6px;color:var(--gold);font-family:"Archivo Black",sans-serif;font-size:26px;line-height:1.15}
+.tmBody h2 small{color:#e8cfae;font-family:Inter,sans-serif;font-size:15px;font-weight:600;opacity:.8}
+.tmMeta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:#e8cfae;margin-bottom:12px}
+.tmMeta .chipFlag{width:20px;height:auto;vertical-align:-3px;border-radius:2px}
+.tmPlot{margin:0;line-height:1.6;font-size:15.5px}
+.tmClose{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.6);color:#fff;font-size:17px;cursor:pointer;padding:0}
+.tmClose:hover{background:var(--gold);color:#000}
+@keyframes tmFade{from{opacity:0}}
+@keyframes tmPop{from{opacity:0;transform:translateY(24px) scale(.95)}}
+@media(max-width:600px){.tModal{padding:8px}.tmBody{padding:14px 16px 18px}.tmBody h2{font-size:21px}.tmPlot{font-size:14.5px}}

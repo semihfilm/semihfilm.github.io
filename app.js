@@ -218,8 +218,42 @@ $("save").addEventListener("click", async () => {
   finally { $("save").disabled = false; }
 });
 
+// ---------- fragman penceresi ----------
+const vidCache = {};
+async function trailerKey(id) {
+  if (id in vidCache) return vidCache[id];
+  const pick = L => { const y = (L || []).filter(v => v.site === "YouTube"); return (y.find(v => v.type === "Trailer" && v.official) || y.find(v => v.type === "Trailer") || y.find(v => v.type === "Teaser") || y[0])?.key || null; };
+  let k = null;
+  try { k = pick((await tmdb("/movie/" + id + "/videos")).results); } catch {}
+  if (!k) try { k = pick((await tmdb("/movie/" + id + "/videos", { language: "en-US" })).results); } catch {}
+  return (vidCache[id] = k);
+}
+async function openTrailer(m) {
+  if (!m) return;
+  $("tmTitle").innerHTML = esc(m.title) + (m.year ? ` <small>(${esc(m.year)})</small>` : "");
+  $("tmMeta").innerHTML = [
+    m.country ? flagImg(m.country, "chipFlag") + " " + esc(cname(m.country)) : "",
+    m.director ? "🎬 " + esc(m.director) : "",
+    m.runtime ? "⏱ " + Math.floor(m.runtime / 60) + " sa " + (m.runtime % 60) + " dk" : "",
+    (m.genres || []).length ? "🎭 " + esc(m.genres.join(", ")) : ""
+  ].filter(Boolean).map(x => `<span>${x}</span>`).join("");
+  $("tmPlot").textContent = m.plot || "Bu film için konu özeti bulunamadı.";
+  const v = $("tmVid");
+  v.style.backgroundImage = m.poster ? `url(${IMG(m.poster, "w780")})` : "";
+  v.innerHTML = `<span class="tmNo">Fragman yükleniyor…</span>`;
+  $("tModal").hidden = false; document.body.style.overflow = "hidden";
+  const k = m.tmdb_id ? await trailerKey(m.tmdb_id) : null;
+  if ($("tModal").hidden) return;
+  v.innerHTML = k ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(k)}?autoplay=1&rel=0&hl=tr" title="${esc(m.title)} fragmanı" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : `<span class="tmNo">Bu filmin fragmanı bulunamadı 😕</span>`;
+}
+function closeTrailer() { $("tModal").hidden = true; $("tmVid").innerHTML = ""; document.body.style.overflow = ""; }
+$("tmClose").addEventListener("click", closeTrailer);
+$("tModal").addEventListener("click", e => { if (e.target.id === "tModal") closeTrailer(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tModal").hidden) closeTrailer(); });
+
 // ---------- duvar ----------
 $("wall").addEventListener("click", async e => {
+  if (!e.target.closest("button") && e.target.closest(".post, h3")) { const card = e.target.closest(".film"); if (card) openTrailer(films.find(x => x.id === card.dataset.id)); return; }
   if (!owner) return;
   const rb = e.target.closest("button[data-r]");
   if (rb) {
@@ -362,6 +396,14 @@ function renderRecs() {
   if (done) $("recDone").innerHTML = `🎉 Önerin alındı: <b>${esc(done)}</b>. Teşekkürler! Herkes bir film önerebiliyor.`;
 }
 $("recWall").addEventListener("click", async e => {
+  if (!e.target.closest("button") && e.target.closest(".post, h3")) {
+    const card = e.target.closest(".recCard"); if (!card) return;
+    const r = recs.find(x => x.id === card.dataset.id); if (!r) return;
+    const own = films.find(f => f.tmdb_id === r.tmdb_id);
+    if (own) return openTrailer(own);
+    try { openTrailer(await details(+r.tmdb_id)); } catch { openTrailer({ title: r.title, year: r.year, poster: r.poster, country: r.country, tmdb_id: r.tmdb_id }); }
+    return;
+  }
   const b = e.target.closest("button[data-ra]"); if (!b || !owner) return;
   const card = b.closest(".recCard");
   if (b.dataset.ra === "del") {
