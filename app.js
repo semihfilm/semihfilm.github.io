@@ -379,8 +379,16 @@ function renderTop() {
   const e = BB.filter(b => b[3]()); $("badgeInfo").textContent = `${BB.length} rozetten ${e.length} tanesi ${owner ? "senin" : "kazanıldı"}.`;
   const earnedNow = new Set(e.map(b => b[1]));
   $("bgrid").innerHTML = BB.map(b => `<div class="badge${earnedNow.has(b[1]) ? " on" : ""}${earnedNow.has(b[1]) && prevEarned && !prevEarned.has(b[1]) ? " pop" : ""}"><div class="ic">${esc(b[0])}</div><b>${esc(b[1])}</b><small>${esc(b[2])}</small></div>`).join("");
+  $("trophyN").textContent = `${e.length}/${BB.length}`;
+  if (prevEarned && [...earnedNow].some(x => !prevEarned.has(x))) { const t = $("trophyBtn"); t.classList.remove("won"); void t.offsetWidth; t.classList.add("won"); }
   prevEarned = earnedNow;
 }
+const openBadges = () => { $("rozetler").hidden = false; document.body.style.overflow = "hidden"; };
+const closeBadges = () => { $("rozetler").hidden = true; document.body.style.overflow = ""; };
+$("trophyBtn").addEventListener("click", openBadges);
+$("bmClose").addEventListener("click", closeBadges);
+$("rozetler").addEventListener("click", e => { if (e.target.id === "rozetler") closeBadges(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("rozetler").hidden) closeBadges(); });
 function render() { renderTop(); renderTaste(); renderKim(); renderWall(); renderRecs(); observeReveal(); }
 
 // ---------- sen nasıl birisin (sadece sahip) ----------

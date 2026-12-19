@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%236b1020'/><path d='M26 22l16 10-16 10z' fill='%23e3b04b'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -21,6 +21,13 @@
    <div class="tmMeta" id="tmMeta"></div>
    <p class="tmPlot" id="tmPlot"></p>
   </div>
+ </div>
+</div>
+<div class="tModal bModal" id="rozetler" hidden role="dialog" aria-modal="true" aria-labelledby="bmTitle">
+ <div class="bmBox">
+  <button type="button" class="tmClose" id="bmClose" aria-label="Kapat">✕</button>
+  <div class="bmHead"><span class="bmCup" aria-hidden="true">🏆</span><div><h2 id="bmTitle">Rozetler</h2><p class="mut" id="badgeInfo"></p></div></div>
+  <div class="bgrid" id="bgrid"></div>
  </div>
 </div>
 <div class="login" id="login" hidden>
@@ -59,6 +66,7 @@
     <b id="lvlName">Yolcu Adayı</b>
     <div class="bar"><i id="lvlBar"></i></div>
     <span class="sm" id="lvlNext">İlk damgana 1 film kaldı</span>
+    <button type="button" class="trophy" id="trophyBtn" aria-label="Rozetleri göster"><svg class="cup" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v14c0 10-6 18-14 18s-14-8-14-18z" fill="#e3b04b"/><path d="M18 13H9c0 9 4 14 11 15M46 13h9c0 9-4 14-11 15" fill="none" stroke="#e3b04b" stroke-width="4" stroke-linecap="round"/><rect x="28" y="39" width="8" height="9" fill="#c8932e"/><rect x="20" y="48" width="24" height="7" rx="2" fill="#e3b04b"/><path d="M25 12c-1 6 0 11 3 15" stroke="#fff6d8" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/></svg><span class="tTxt"><b id="trophyN">0/0</b><small>rozet kazandın</small></span><span class="tGo">Gör ›</span></button>
    </div>
   </div>
   <div class="stats">
@@ -89,6 +97,21 @@
    <div class="tFacts" id="kimFacts"></div>
    <div class="kimPosters" id="kimPosters"></div>
    <button type="button" class="kimEdit" id="kimEdit">Listeyi değiştir</button>
+  </div>
+ </div>
+</section>
+
+<section class="taste" id="zevk">
+ <div class="wrap tasteIn">
+  <div class="tLeft">
+   <span class="tKicker">Film zevkin</span>
+   <h2 id="tTitle">Henüz keşfediliyor…</h2>
+   <p id="tSub" class="tSub">İlk filmlerini ekledikçe sinema kişiliğin ortaya çıkacak.</p>
+   <div class="tProg"><div class="tProgBar"><i id="tProgFill"></i></div><span id="tProgTxt">0 / 50 film</span></div>
+  </div>
+  <div class="tRight">
+   <div class="tBars" id="tBars"></div>
+   <div class="tFacts" id="tFacts"></div>
   </div>
  </div>
 </section>
@@ -161,28 +184,6 @@
   </div>
  </div>
  <div class="wall" id="wall"></div>
-</section>
-
-<section class="taste" id="zevk">
- <div class="wrap tasteIn">
-  <div class="tLeft">
-   <span class="tKicker">Film zevkin</span>
-   <h2 id="tTitle">Henüz keşfediliyor…</h2>
-   <p id="tSub" class="tSub">İlk filmlerini ekledikçe sinema kişiliğin ortaya çıkacak.</p>
-   <div class="tProg"><div class="tProgBar"><i id="tProgFill"></i></div><span id="tProgTxt">0 / 50 film</span></div>
-  </div>
-  <div class="tRight">
-   <div class="tBars" id="tBars"></div>
-   <div class="tFacts" id="tFacts"></div>
-  </div>
- </div>
-</section>
-
-
-<section class="badges wrap" id="rozetler">
- <h2>Rozetler</h2>
- <p class="mut" style="margin:6px 0 0" id="badgeInfo"></p>
- <div class="bgrid" id="bgrid"></div>
 </section>
 
 <section class="tonight" id="bu-aksam" hidden>
