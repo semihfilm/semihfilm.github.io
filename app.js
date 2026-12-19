@@ -380,6 +380,7 @@ function renderTop() {
   const earnedNow = new Set(e.map(b => b[1]));
   $("bgrid").innerHTML = BB.map(b => `<div class="badge${earnedNow.has(b[1]) ? " on" : ""}${earnedNow.has(b[1]) && prevEarned && !prevEarned.has(b[1]) ? " pop" : ""}"><div class="ic">${esc(b[0])}</div><b>${esc(b[1])}</b><small>${esc(b[2])}</small></div>`).join("");
   $("trophyN").textContent = `${e.length}/${BB.length}`;
+  $("trophyBtn").querySelector("small").textContent = owner ? "rozet kazandın" : "rozet kazanıldı";
   if (prevEarned && [...earnedNow].some(x => !prevEarned.has(x))) { const t = $("trophyBtn"); t.classList.remove("won"); void t.offsetWidth; t.classList.add("won"); }
   prevEarned = earnedNow;
 }
