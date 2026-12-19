@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%236b1020'/><path d='M26 22l16 10-16 10z' fill='%23e3b04b'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -70,6 +70,28 @@
   <div class="flags" id="flags" title="Gezdiğin ülkeler"></div>
  </div>
 </header>
+
+<section class="kim" id="kim" hidden>
+ <div class="wrap">
+  <span class="tKicker">Senin film kişiliğin</span>
+  <div id="kimPick">
+   <h2>Bana en sevdiğin 10 filmi söyle, ben de sana nasıl biri olduğunu anlatayım.</h2>
+   <input id="kimQ" type="search" placeholder="Duvarındaki filmlerden ara…" autocomplete="off" aria-label="Film ara">
+   <div class="kimRes" id="kimRes"></div>
+   <div class="kimHead"><b>Seçtiklerin</b><span id="kimCnt">0/10</span></div>
+   <div class="kimSel" id="kimSel"></div>
+   <button type="button" class="gold kimGo" id="kimGo" disabled>Beni anlat ✨</button>
+  </div>
+  <div id="kimOut" hidden>
+   <h2 id="kimTitle"></h2>
+   <p class="kimAlso" id="kimAlso"></p>
+   <p class="kimDesc" id="kimDesc"></p>
+   <div class="tFacts" id="kimFacts"></div>
+   <div class="kimPosters" id="kimPosters"></div>
+   <button type="button" class="kimEdit" id="kimEdit">Listeyi değiştir</button>
+  </div>
+ </div>
+</section>
 
 <section class="add wrap" id="ekle" hidden>
  <h2>Hangi filmi izledin?</h2>

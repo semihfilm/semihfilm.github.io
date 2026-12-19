@@ -71,7 +71,7 @@ let films = [], wl = [], rating = 0, draft = null, editId = null, lastNew = null
 let owner = false;
 function setOwner(v) {
   owner = v; document.body.classList.toggle("owner", v);
-  $("ekle").hidden = !v; $("bu-aksam").hidden = !v;
+  $("ekle").hidden = !v; $("bu-aksam").hidden = !v; $("kim").hidden = !v; if (!v) { kimSel = []; kimEditing = false; }
   $("authBtn").textContent = v ? "Çıkış yap" : "🔑 Giriş";
   $("heroSub").textContent = v ? "Filmin adını yaz, gerisi kendiliğinden gelsin. Her yabancı film, ülkesinin damgasıyla duvarına asılır." : "İzlediğim filmler, ülke ülke damgalanmış bir pasaportta. Göz at, ara, ilham al.";
 }
@@ -381,7 +381,90 @@ function renderTop() {
   $("bgrid").innerHTML = BB.map(b => `<div class="badge${earnedNow.has(b[1]) ? " on" : ""}${earnedNow.has(b[1]) && prevEarned && !prevEarned.has(b[1]) ? " pop" : ""}"><div class="ic">${esc(b[0])}</div><b>${esc(b[1])}</b><small>${esc(b[2])}</small></div>`).join("");
   prevEarned = earnedNow;
 }
-function render() { renderTop(); renderTaste(); renderWall(); renderRecs(); observeReveal(); }
+function render() { renderTop(); renderTaste(); renderKim(); renderWall(); renderRecs(); observeReveal(); }
+
+// ---------- sen nasıl birisin (sadece sahip) ----------
+const HERO_RE = /örümcek|x-men|logan|wolverine|deadpool|yenilmezler|avengers|kara şövalye|batman|süpermen|superman|demir adam|iron man|kaptan amerika|thor|galaksinin koruyucuları|hulk|kara panter|doktor strange|karınca adam|venom|adalet birliği|wonder woman|aquaman|joker/i;
+const KIM = [
+  { id: "romantik", t: "Sen bir Duygusal Romantiksin", a: "İçinde bir de duygusal romantik saklı.", d: "Sana iyi bir hikâye yetmez, kalbine dokunması lazım. Film bitince jenerikte biraz daha oturur, bir süre o filmle yaşarsın. Gözlerin dolduysa film işini yapmıştır.", s: x => x.g(/romantik/) * 2 + x.g(/dram/) },
+  { id: "adrenalin", t: "Sen bir Adrenalin Bağımlısısın", a: "Biraz da adrenalin bağımlılarına yakınsın.", d: "Kovalamaca, patlama, son saniyede kurtuluş... Yavaş başlayan filmlere sabrın yok, ilk 10 dakikada bir şeyler patlamalı. Koltukta otururken bile nabzın yükselir.", s: x => x.g(/aksiyon/) * 1.5 + x.g(/gerilim/) },
+  { id: "kahraman", t: "Sen bir Kahraman Ruhlusun", a: "İçinde pelerinli bir kahraman da yaşıyor.", d: "Pelerin takmasan da içinde bir süper kahraman var. İyinin kazanmasını, haksızlığa birinin dur demesini seversin. Jenerik sonu sahnesini görmeden kalkmazsın.", s: x => x.hero * 2.5 },
+  { id: "hayalperest", t: "Sen bir Hayalperestsin", a: "Biraz da hayalperestlere yakınsın.", d: "Gerçek dünya sana biraz dar geliyor. Büyülü okullar, konuşan hayvanlar, başka evrenler... Çocukluğunu hiç bırakmamışsın, iyi ki de bırakmamışsın.", s: x => x.g(/fantastik/) * 1.5 + x.g(/animasyon|aile/) * 1.5 },
+  { id: "dusunur", t: "Sen bir Derin Düşünürsün", a: "Biraz da derin düşünürlere yakınsın.", d: "Film bittiğinde senin için asıl film başlar. \"Sonunda ne oldu şimdi?\" diye düşünür, teorileri okursun. Zaman, uzay, insan zihni... Kafanı yoran filmler sana iyi gelir.", s: x => x.g(/bilim/) * 1.5 + x.g(/gizem/) },
+  { id: "dedektif", t: "Sen bir Dedektif Kafalısın", a: "İçinde bir de dedektif saklı.", d: "Katili filmin yarısında tahmin etmeye çalışırsın, çoğu zaman da tutturursun. Suç, sır, ters köşe... Ne kadar karanlıksa o kadar iyi.", s: x => x.g(/suç/) * 1.5 + x.g(/gizem|gerilim/) * 0.7 },
+  { id: "komedi", t: "Sen bir Neşe Kaynağısın", a: "Gülmeyi de hiç ihmal etmiyorsun.", d: "Sinema senin için keyif demek. Gülmeden geçen bir akşamı boşa saymışsındır. Sevdiğin filmlerin repliklerini arkadaş ortamında hâlâ kullanıyorsun, itiraf et.", s: x => x.g(/komedi/) * 2 },
+  { id: "cesur", t: "Sen bir Cesur Yüreksin", a: "Biraz da cesur yüreklere yakınsın.", d: "Tarihin büyük anları, cephede geçen hikâyeler, fedakârlık ve kardeşlik... Kahramanlığın pelerinli olanını değil, gerçeğini seversin.", s: x => x.g(/savaş|tarih/) * 2 },
+  { id: "gece", t: "Sen bir Gece Kuşusun", a: "Karanlık filmlere de bayağı meraklısın.", d: "Işıkları kapatıp korku filmi açmak senin için rahatlama yöntemi. Herkes gözünü kapattığında sen ekrana daha çok yaklaşırsın.", s: x => x.g(/korku/) * 2.5 },
+  { id: "macera", t: "Sen bir Maceraperestsin", a: "Biraz da maceraperestlere yakınsın.", d: "Haritası olmayan yerlere gitmek, yola çıkmak, bilinmeyeni keşfetmek... İzlediğin her film senin için ayrı bir yolculuk.", s: x => x.g(/macera/) * 1.3 },
+  { id: "nostalji", t: "Sen bir Nostaljik Ruhsun", a: "İçinde bir de nostaljik ruh var.", d: "Eski filmlerin tadını hiçbir şey vermiyor sana. \"Eskiden film böyle çekilirdi\" cümlesi senin ağzından çıkmış olabilir.", s: x => x.old * 1.4 + (x.avgY && x.avgY < 2000 ? (2000 - x.avgY) / 5 : 0) },
+  { id: "yerli", t: "Sen bir Memleket Sevdalısısın", a: "Yerli filmlerin de sende yeri ayrı.", d: "Dünyayı gezsen de kalbin burada. Tanıdık sokaklar, kendi dilinde espriler, Yeşilçam tadı... Yerli filmler sende başka bir yere dokunuyor.", s: x => x.tr * 1.6 },
+  { id: "gezgin", t: "Sen bir Dünya Vatandaşısın", a: "Biraz da dünya vatandaşlarına yakınsın.", d: "Altyazı seni korkutmaz. Kore'den Fransa'ya, İran'dan İspanya'ya, iyi film nerede çekildiyse oraya gidersin.", s: x => x.nc > 3 ? (x.nc - 3) * 1.8 : 0 }
+];
+let kimSel = [], kimEditing = false;
+function kimAnalyze(F) {
+  const g = re => F.filter(f => (f.genres || []).some(x => re.test(String(x).toLocaleLowerCase("tr")))).length;
+  const ys = F.map(f => f.year).filter(Boolean);
+  const x = { g, hero: F.filter(f => HERO_RE.test((f.title || "") + " " + (f.original || ""))).length, tr: F.filter(f => f.country === "TR").length,
+    nc: new Set(F.map(f => f.country).filter(Boolean)).size, old: F.filter(f => f.year && f.year < 1990).length, avgY: ys.length ? Math.round(ys.reduce((a, b) => a + b, 0) / ys.length) : 0 };
+  const sc = KIM.map(k => ({ k, v: k.s(x) })).sort((a, b) => b.v - a.v);
+  const gc = {}; F.forEach(f => (f.genres || []).forEach(n => gc[n] = (gc[n] || 0) + 1));
+  const topG = Object.entries(gc).sort((a, b) => b[1] - a[1])[0];
+  const rts = F.map(f => f.runtime).filter(Boolean), avgR = rts.length ? Math.round(rts.reduce((a, b) => a + b, 0) / rts.length) : 0;
+  return { x, main: sc[0].k, also: sc[1].v > 0 && sc[1].v >= sc[0].v * 0.7 ? sc[1].k : null, topG, avgR };
+}
+function renderKim() {
+  if (!owner) return;
+  const favs = films.filter(f => f.favorite);
+  const showOut = favs.length >= 10 && !kimEditing;
+  $("kimPick").hidden = showOut; $("kimOut").hidden = !showOut;
+  if (showOut) {
+    const r = kimAnalyze(favs.slice(0, 10));
+    $("kimTitle").textContent = r.main.t;
+    $("kimAlso").textContent = r.also ? r.also.a : ""; $("kimAlso").hidden = !r.also;
+    $("kimDesc").textContent = r.main.d;
+    const fact = (ic, s, b) => `<div class="tFact"><span class="tIc">${ic}</span><div><small>${s}</small><b>${b}</b></div></div>`;
+    $("kimFacts").innerHTML = [
+      r.topG ? fact("🎭", "En sevdiğin tür", `${esc(r.topG[0])} <small style="display:inline">(10 filmde ${r.topG[1]})</small>`) : "",
+      r.x.avgY ? fact("📅", "Ortalama yıl", r.x.avgY) : "",
+      r.avgR ? fact("⏱", "Ortalama süre", `${Math.floor(r.avgR / 60)} sa ${r.avgR % 60} dk`) : "",
+      fact("🌍", "Farklı ülke", r.x.nc)
+    ].join("");
+    $("kimPosters").innerHTML = favs.slice(0, 10).map((f, i) => `<button type="button" class="kimP" data-id="${esc(f.id)}" style="--d:${i * 60}ms" title="${esc(f.title)}">${f.poster ? `<img src="${IMG(f.poster, "w185")}" alt="${esc(f.title)}" loading="lazy">` : `<span>${esc(f.title)}</span>`}</button>`).join("");
+    return;
+  }
+  $("kimCnt").textContent = `${kimSel.length}/10`;
+  $("kimGo").disabled = kimSel.length !== 10;
+  $("kimSel").innerHTML = kimSel.length ? kimSel.map(id => { const f = films.find(x => x.id === id); if (!f) return ""; return `<button type="button" class="kimChip" data-id="${esc(id)}" title="Çıkar">${f.poster ? `<img src="${IMG(f.poster, "w92")}" alt="">` : ""}<span>${esc(f.title)}</span><b>✕</b></button>`; }).join("") : `<p class="mut">Henüz film seçmedin. Yukarıdan ara ve ekle.</p>`;
+  kimSearch();
+}
+function kimSearch() {
+  const q = $("kimQ").value.trim().toLocaleLowerCase("tr");
+  if (!q) { $("kimRes").innerHTML = ""; return; }
+  const L = films.filter(f => !kimSel.includes(f.id) && [f.title, f.original].join(" ").toLocaleLowerCase("tr").includes(q)).slice(0, 8);
+  $("kimRes").innerHTML = L.length ? L.map(f => `<button type="button" class="kimR" data-id="${esc(f.id)}">${f.poster ? `<img src="${IMG(f.poster, "w92")}" alt="">` : ""}<span>${esc(f.title)}<small>${esc(f.year || "")}</small></span></button>`).join("") : `<p class="mut">Duvarında böyle bir film yok.</p>`;
+}
+$("kimQ").addEventListener("input", kimSearch);
+$("kimRes").addEventListener("click", e => {
+  const b = e.target.closest(".kimR"); if (!b || kimSel.length >= 10) return;
+  kimSel.push(b.dataset.id); $("kimQ").value = ""; renderKim(); $("kimQ").focus();
+});
+$("kimSel").addEventListener("click", e => { const b = e.target.closest(".kimChip"); if (!b) return; kimSel = kimSel.filter(id => id !== b.dataset.id); renderKim(); });
+$("kimGo").addEventListener("click", async () => {
+  if (kimSel.length !== 10) return;
+  const btn = $("kimGo"); btn.disabled = true; btn.textContent = "Düşünüyorum…";
+  const old = films.filter(f => f.favorite && !kimSel.includes(f.id)).map(f => f.id);
+  let err = null;
+  if (old.length) err = (await sb.from("films").update({ favorite: false }).in("id", old)).error;
+  if (!err) err = (await sb.from("films").update({ favorite: true }).in("id", kimSel)).error;
+  btn.textContent = "Beni anlat ✨";
+  if (err) { btn.disabled = false; $("kimCnt").textContent = "Kaydedilemedi: " + err.message; return; }
+  films.forEach(f => f.favorite = kimSel.includes(f.id));
+  kimEditing = false; renderKim();
+  const o = $("kimOut"); o.classList.remove("reveal"); void o.offsetWidth; o.classList.add("reveal");
+  o.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("kimEdit").addEventListener("click", () => { kimEditing = true; kimSel = films.filter(f => f.favorite).map(f => f.id).slice(0, 10); renderKim(); });
+$("kimPosters").addEventListener("click", e => { const b = e.target.closest(".kimP"); if (b) openTrailer(films.find(f => f.id === b.dataset.id)); });
 
 // ---------- arkadaş önerileri ----------
 let recs = [], rPick = null, rTimer = null, rSeq = 0;

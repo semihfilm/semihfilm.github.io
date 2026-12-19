@@ -297,3 +297,35 @@ html{scroll-behavior:smooth}
 @keyframes tmFade{from{opacity:0}}
 @keyframes tmPop{from{opacity:0;transform:translateY(24px) scale(.95)}}
 @media(max-width:600px){.tModal{padding:8px}.tmBody{padding:14px 16px 18px}.tmBody h2{font-size:21px}.tmPlot{font-size:14.5px}}
+
+/* ---- sen nasıl birisin ---- */
+.kim{padding:34px 0 38px;background:radial-gradient(90% 120% at 100% 0%,#3a0d18 0,#160407 65%);color:#f7e9d2;position:relative;overflow:hidden}
+.kim::before{content:"";position:absolute;left:-120px;bottom:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#e3b04b2b,transparent 65%);animation:float 11s ease-in-out infinite}
+.kim .wrap{position:relative}
+.kim h2{color:var(--gold);font-size:clamp(22px,3.4vw,32px);line-height:1.2;margin:12px 0 14px;max-width:30ch}
+#kimOut h2{font-size:clamp(32px,5.5vw,54px);max-width:none}
+.kim input{width:100%;max-width:520px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(227,176,75,.4)}
+.kimRes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;max-width:900px}
+.kimR,.kimChip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(227,176,75,.3);color:#f7e9d2;border-radius:10px;padding:5px 10px 5px 5px;cursor:pointer;font:inherit;font-size:14px;text-align:start}
+.kimR:hover{border-color:var(--gold);background:rgba(227,176,75,.15)}
+.kimR img,.kimChip img{width:30px;height:45px;object-fit:cover;border-radius:4px}
+.kimR small{display:block;font-size:12px;opacity:.7}
+.kimHead{display:flex;justify-content:space-between;max-width:520px;margin:16px 0 8px;font-size:14px}
+.kimHead span{font-family:"Archivo Black";color:var(--gold)}
+.kimSel{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.kimChip{animation:pop .3s both}
+.kimChip b{opacity:.6;font-size:12px}
+.kimChip:hover b{opacity:1;color:var(--gold)}
+.kimGo{font-size:16px;padding:12px 22px}
+.kimGo:disabled{opacity:.45;cursor:not-allowed}
+.kimAlso{margin:-4px 0 10px;font-size:18px;font-weight:700;color:#f1c873}
+.kimDesc{max-width:62ch;font-size:16.5px;line-height:1.6;margin:0 0 6px}
+.kimPosters{display:flex;gap:8px;margin:20px 0 14px;overflow-x:auto;padding-bottom:6px}
+.kimP{flex:0 0 auto;width:72px;aspect-ratio:2/3;padding:0;border:0;border-radius:6px;overflow:hidden;cursor:pointer;background:#2b0710;color:#f7e9d2;font-size:11px;box-shadow:0 6px 14px rgba(0,0,0,.4);animation:rise .5s both;animation-delay:var(--d);transition:transform .2s}
+.kimP:hover{transform:translateY(-4px) rotate(-2deg)}
+.kimP img{width:100%;height:100%;object-fit:cover;display:block}
+.kimEdit{background:transparent;border:1px solid rgba(227,176,75,.5);color:#f7e9d2;border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14px}
+.kimEdit:hover{background:var(--gold);color:#2b0710}
+#kimOut.reveal h2{animation:slam .7s both;--rot:0deg}
+#kimOut.reveal .kimAlso,#kimOut.reveal .kimDesc{animation:rise .6s .35s both}
+@media(max-width:600px){.kim{padding:24px 0 28px}.kimDesc{font-size:15px}.kimP{width:58px}}
