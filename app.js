@@ -280,6 +280,21 @@ $("wall").addEventListener("click", async e => {
 });
 ["q", "fltC", "fltG", "sort"].forEach(i => $(i).addEventListener("input", renderWall));
 
+// karışık sıra: her açılışta farklı, aynı seri/yönetmen yan yana gelmesin
+const MIX_SEED = String(Math.random());
+const seriesKey = f => (String(f.title || "").toLocaleLowerCase("tr").match(/[\p{L}\p{N}]+/u) || [""])[0];
+function mixOrder(L) {
+  const pool = [...L].sort((a, b) => hash(a.id + MIX_SEED) - hash(b.id + MIX_SEED)), out = [];
+  const clash = (a, b) => !!a && !!b && (seriesKey(a) === seriesKey(b) || (!!a.director && a.director === b.director));
+  while (pool.length) {
+    const last = out[out.length - 1], prev = out[out.length - 2];
+    let i = pool.findIndex(f => !clash(last, f) && !clash(prev, f));
+    if (i < 0) i = pool.findIndex(f => !clash(last, f));
+    if (i < 0) i = 0;
+    out.push(pool.splice(i, 1)[0]);
+  }
+  return out;
+}
 function renderWall() {
   const q = $("q").value.trim().toLocaleLowerCase("tr"), fc = $("fltC").value, fg = $("fltG").value, s = $("sort").value;
   let L = films.filter(f => (!fc || f.country === fc) && (!fg || (f.genres || []).includes(fg)) && (!q || [f.title, f.original, f.director, f.note].join(" ").toLocaleLowerCase("tr").includes(q)));
@@ -289,7 +304,7 @@ function renderWall() {
     country: (a, b) => cname(a.country).localeCompare(cname(b.country), "tr"),
     year: (a, b) => (a.year || 9999) - (b.year || 9999)
   };
-  L.sort(by[s]);
+  if (s === "mix") L = mixOrder(L); else L.sort(by[s]);
   if (!films.length) { $("wall").innerHTML = `<div class="empty"><b>Duvarın bomboş</b>Yukarıya ilk filminin adını yaz, ilk afiş asılsın.</div>`; return; }
   if (!L.length) { $("wall").innerHTML = `<div class="empty">Bu aramaya uyan film yok.</div>`; return; }
   $("wall").innerHTML = L.map(f => {
