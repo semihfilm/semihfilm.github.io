@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%236b1020'/><path d='M26 22l16 10-16 10z' fill='%23e3b04b'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -41,6 +41,7 @@
      <h1>Film Pasaportu</h1>
     </div>
     <p id="heroSub">İzlediğim filmler, ülke ülke damgalanmış bir pasaportta. Göz at, ara, ilham al.</p>
+    <a class="recJump" href="#oneriler">🎬 Bana film öner</a>
    </div>
    <div class="lvl" aria-live="polite">
     <span class="sm">Unvanın</span><br>
@@ -98,6 +99,24 @@
  </div>
 </section>
 
+<section class="recsec wrap" id="oneriler">
+ <h2>Arkadaşlarımın önerileri</h2>
+ <p class="mut" style="margin:6px 0 0" id="recInfo">Öneriler yükleniyor…</p>
+ <div class="recWall" id="recWall"></div>
+ <div class="panel recForm" id="recForm">
+  <h3>Bana bir film öner 🎬</h3>
+  <p class="mut" style="margin:4px 0 12px">Herkes sadece <b>bir</b> film önerebilir, iyi seç 🙂</p>
+  <div class="rfGrid">
+   <div><label for="rName">Adın</label><input id="rName" maxlength="30" placeholder="ör. Ahmet" autocomplete="given-name"></div>
+   <div><label for="rSearch">Önerdiğin film</label><input id="rSearch" placeholder="Film adını yaz…" autocomplete="off"></div>
+  </div>
+  <div class="rResults" id="rResults"></div>
+  <div class="rPicked" id="rPicked" hidden></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="rSend" type="button" disabled>Öner</button><span class="mut" id="rMsg" aria-live="polite"></span></div>
+ </div>
+ <div class="panel recDone" id="recDone" hidden></div>
+</section>
+
 <section class="pages wrap" id="pasaport">
  <div class="head">
   <div><h2>Afiş duvarın</h2><p class="mut" style="margin:6px 0 0" id="pageInfo">Damgalı afişler burada birikecek.</p></div>
@@ -126,23 +145,6 @@
  </div>
 </section>
 
-<section class="recsec wrap" id="oneriler">
- <h2>Arkadaşlarımın önerileri</h2>
- <p class="mut" style="margin:6px 0 0" id="recInfo">Öneriler yükleniyor…</p>
- <div class="recWall" id="recWall"></div>
- <div class="panel recForm" id="recForm">
-  <h3>Bana bir film öner 🎬</h3>
-  <p class="mut" style="margin:4px 0 12px">Herkes sadece <b>bir</b> film önerebilir, iyi seç 🙂</p>
-  <div class="rfGrid">
-   <div><label for="rName">Adın</label><input id="rName" maxlength="30" placeholder="ör. Ahmet" autocomplete="given-name"></div>
-   <div><label for="rSearch">Önerdiğin film</label><input id="rSearch" placeholder="Film adını yaz…" autocomplete="off"></div>
-  </div>
-  <div class="rResults" id="rResults"></div>
-  <div class="rPicked" id="rPicked" hidden></div>
-  <div class="row" style="margin-top:12px"><button class="go" id="rSend" type="button" disabled>Öner</button><span class="mut" id="rMsg" aria-live="polite"></span></div>
- </div>
- <div class="panel recDone" id="recDone" hidden></div>
-</section>
 
 <section class="badges wrap" id="rozetler">
  <h2>Rozetler</h2>

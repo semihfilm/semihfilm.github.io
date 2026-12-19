@@ -259,3 +259,22 @@ body:not(.owner) .film .st button:not(.on){opacity:.45}
 .go:hover,.gold:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .go:active,.gold:active{transform:translateY(1px)}
 .reel b{transition:transform .08s}
+
+.recJump{display:inline-flex;align-items:center;gap:6px;margin-top:14px;background:var(--gold);color:#2b0710;font-weight:700;text-decoration:none;border-radius:10px;padding:10px 16px;min-height:44px;transition:transform .15s}
+.recJump:hover{transform:translateY(-2px)}
+body.owner .recJump{display:none}
+html{scroll-behavior:smooth}
+@media(max-width:600px){
+ .wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+ .film h3{font-size:13px;margin-top:6px}
+ .film .meta{font-size:11px}
+ .film .note{font-size:12px}
+ .film .st button{font-size:15px;min-width:18px;padding:0 1px}
+ .stamp{font-size:8px;padding:2px 5px;right:-4px;bottom:10px;border-width:2px}
+ .stampFlag{width:20px;height:13px}
+ .recWall{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
+ .recCard h3{font-size:13px}
+ .recBy,.recCard .meta{font-size:11px}
+ .recCard .act button{font-size:11px;min-height:30px;padding:0 6px}
+ .tools select,.tools input{min-width:0;flex:1 1 140px}
+}
